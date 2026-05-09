@@ -126,7 +126,28 @@ WHERE project_name=? AND user_id=?
         sql = 'DELETE FROM projects_skills WHERE projects_id =? AND skills_id =? '
         self.__executemany(sql, [(skill_id, project_id)])
 
+    def delete_status(self, startus_id):
+        sql = 'DELETE FROM status WHERE status_id = ?'
+        self.__executemany(sql,[(startus_id)])
+    def  update_skill(self, skill_id, new_skill_name ):
+        sql = 'UPDATE skills SET skill_name = ? Where skil_id =?'
+        self.__executemany(sql, [(new_skill_name, skill_id)])
+    def add_new_skill(self, skill_name):
+        sql = 'INSERT ORIGNORE INTO skills (skill_name) VALUES (?)'
+        self.__executemany(sql,[(skill_name)])
+    def update_project_status(self, project_id, new_status_id):
+        sql= 'UPDATE projects SET status_id = ? WHERE project_id = ? ' 
+        self.__executemany(sql,[(new_status_id, project_id)])  
+    def delete_project_skill_by_id(self, project_id, skill_id):
+        sql = 'DELETE FROM project_skills WHERE project_id = ? AND skill_id = ?'
+        self.__executemany(sql, [(project_id, skill_id)])
 
+    def delete_all_project_skills(self, project_id):
+        sql = 'DELETE FROM project_skills WHERE project_id = ?'
+        self.__executemany(sql, [(project_id,)])
+    def delete_skill_by_id(self, skill_id):
+        sql = 'DELETE FROM skills WHERE skill_id = ?'
+        self.__executemany(sql, [(skill_id,)])
 if __name__ == '__main__':
     manager = DB_Manager(DATABASE)
 #manager.create_tables()
@@ -135,4 +156,19 @@ data = [
     ('12345', 'Калькулятор ', 'калькулятор в тг боте', 'http://example.com', '1')
 ]
 
+# Подключение к базе данных
+conn = sqlite3.connect('my_database.db')
+cursor = conn.cursor()
+table_name="skills"
 
+# Название нового столбца и его тип данных
+new_column_name = 'image skill'
+new_column_type = 'TEXT'
+
+# Выполнение запроса на добавление столбца
+alter_query = f"ALTER TABLE {table_name} ADD COLUMN {new_column_name} {new_column_type}"
+cursor.execute(alter_query)
+
+# Сохранение изменений и закрытие соединения
+conn.commit()
+conn.close()
